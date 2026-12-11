@@ -1,0 +1,16 @@
+#!/bin/sh
+# Fake caffeinate: logs, then waits ${MOCK_CAFFEINATE_SLEEP:-3600} s, or -t N
+# seconds, or until the -w pid exits. TERM stops it at once.
+. "$(dirname "$0")/_mock.sh"; mock_log "$@"
+secs=${MOCK_CAFFEINATE_SLEEP:-3600} pid=
+while [ $# -gt 0 ]; do
+  case $1 in -t) secs=$2; shift ;; -w) pid=$2; shift ;; esac
+  shift
+done
+trap 'kill $child 2>/dev/null; exit 0' TERM INT HUP
+end=$(( $(date +%s) + secs ))
+while [ "$(date +%s)" -lt "$end" ]; do
+  if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then exit 0; fi
+  sleep 0.2 & child=$!; wait $child
+done
+exit 0

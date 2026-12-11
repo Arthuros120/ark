@@ -1,0 +1,7 @@
+#!/bin/sh
+# Fake pmset -g batt: on AC at 100 %, or MOCK_BATTERY="battery <pct>".
+. "$(dirname "$0")/_mock.sh"; mock_log "$@"
+case ${MOCK_BATTERY:-} in
+  battery\ *) printf "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t%s%%; discharging; 3:00 remaining present: true\n" "${MOCK_BATTERY#battery }" ;;
+  *)          printf "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t100%%; charged; 0:00 remaining present: true\n" ;;
+esac
