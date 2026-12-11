@@ -1,6 +1,6 @@
 # ark — conception
 
-Date : 2026-12-11 · Statut : à valider par Arthur
+Date : 2026-12-11 · Statut : validé par Arthur
 
 ## Intention
 
@@ -45,8 +45,23 @@ builds.
 - Rien d'Enedis : pas de placide, gitlab, NNI, proxy, trousseau.
 - Pas d'installeur, Brewfile, mise, mode développeur, `off/on` global,
   LaunchAgents.
-- Pas de CI pour l'instant.
 - Modules docker, php, node, postgres, db, projets : pas en v1.
+
+## Prêt à être partagé un jour
+
+Le dépôt reste privé pour l'instant, mais il doit pouvoir passer en public
+sans retouche :
+
+- licence MIT, `README.md` (installation avec oh-my-zsh, antidote, zinit ou
+  un simple `source`), `CHANGELOG.md`, commits au format conventionnel ;
+- aucun chemin, nom ou réglage personnel dans le code : le dossier d'ark se
+  déduit de l'emplacement du plugin, et tout ce qui est personnel vit dans
+  `~/.config/ark/` ;
+- CI GitHub Actions : tests sous Ubuntu avec zsh (les faux outils rendent les
+  tests indépendants de macOS, et les minutes Linux sont gratuites pour un
+  dépôt privé) ;
+- code et commentaires en anglais, messages à l'écran en français (choix de
+  Claude : c'est ta langue ; une traduction pourra venir plus tard).
 
 ## Anti-objectifs
 
