@@ -23,18 +23,18 @@ $ awake -- npm run build
 
 ## Installer
 
-Clone le dépôt où tu veux, par exemple `~/Local/ark` :
+Clone le dépôt où tu veux, par exemple `~/ark` :
 
 ```zsh
-git clone git@github.com:Arthuros120/ark.git ~/Local/ark
+git clone https://github.com/Arthuros120/ark.git ~/ark
 ```
 
 | Gestionnaire | Fais |
 | --- | --- |
-| oh-my-zsh | `ln -s ~/Local/ark ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/ark`, puis ajoute `ark` à `plugins=(…)` dans `~/.zshrc` |
-| antidote | ajoute `~/Local/ark` à `~/.zsh_plugins.txt` |
-| zinit | `zinit light ~/Local/ark` |
-| à la main | `source ~/Local/ark/ark.plugin.zsh` dans `~/.zshrc` |
+| oh-my-zsh | `ln -s ~/ark ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/ark`, puis ajoute `ark` à `plugins=(…)` dans `~/.zshrc` |
+| antidote | ajoute `~/ark` à `~/.zsh_plugins.txt` |
+| zinit | `zinit light ~/ark` |
+| à la main | `source ~/ark/ark.plugin.zsh` dans `~/.zshrc` |
 
 Ouvre un nouveau terminal, puis `ark doctor`.
 
