@@ -48,7 +48,7 @@ ui_confirm() {
   [[ ${answer:l} == (o|oui|y|yes) ]]
 }
 
-# ui_menu "title" "back label" item…  — sets REPLY to the index, 0 = back/EOF
+# ui_menu "title" "back label" item…  — sets REPLY to the index, 0 = back (also Enter, EOF)
 ui_menu() {
   local title=$1 back=$2 answer
   local -i i
@@ -60,6 +60,7 @@ ui_menu() {
   while true; do
     printf '  %s›%s ' "$C_CYAN" "$C_RESET"
     read -r answer || { print; REPLY=0; return 0 }
+    [[ -z $answer ]] && { REPLY=0; return 0 }
     if [[ $answer == <-> ]] && (( answer <= $# )); then REPLY=$answer; return 0; fi
   done
 }
