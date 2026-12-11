@@ -3,42 +3,55 @@
 #
 #   ark-awake <state_file> <secs> <screen 0|1> <min_battery> [<follow_pid>]
 #
-# Holds a caffeinate assertion, stops it when the battery runs low, and on
-# exit removes the state file (only if it still names this process) and
-# says why in a notification. SIGTERM (`awake off`) stops it silently.
+# Holds a caffeinate assertion tied to this process (-w $$: if the watcher
+# dies, even with kill -9, caffeinate ends too). Stops when the duration is
+# over, the followed process ends or the battery runs low; on exit removes
+# the state file (only if it still names this process) and says why in a
+# notification. SIGTERM (`awake off`) stops it silently.
 
 emulate -L zsh
+zmodload zsh/datetime
 
-local state=$1 follow=${5:-} reason=end out
-local -i secs=$2 screen=$3 min=$4 caf nap pct
+local state=$1 follow=${5:-} reason=end out msg
+local -i secs=$2 screen=$3 min=$4 caf=0 nap=0 end=0 pct
+float poll=${ARK_AWAKE_POLL:-30} step
+
+trap 'reason=off; (( caf )) && kill $caf 2>/dev/null; (( nap )) && kill $nap 2>/dev/null' TERM INT HUP
+
 local -a args=(-ims)
 (( screen )) && args=(-dims)
-(( secs > 0 )) && args+=(-t $secs)
-[[ -n $follow ]] && { args+=(-w $follow); reason=pid }
-
+(( secs > 0 )) && { args+=(-t $secs); end=$(( EPOCHSECONDS + secs )) }
+args+=(-w $$)
+[[ $reason == off ]] && exit 0
 caffeinate $args &
 caf=$!
-trap 'reason=off; kill $caf $nap 2>/dev/null' TERM INT HUP
 
 while kill -0 $caf 2>/dev/null; do
-  sleep ${ARK_AWAKE_POLL:-30} & nap=$!
-  wait $nap
+  # Wake up at the next poll, or sooner when the end is near / a pid is followed
+  step=$poll
+  [[ -n $follow ]] && (( step > 5 )) && step=5
+  if (( end )); then
+    (( end - EPOCHSECONDS + 0.5 < step )) && step=$(( end - EPOCHSECONDS + 0.5 ))
+    (( step < 0.2 )) && step=0.2
+  fi
+  sleep $step & nap=$!
+  wait $nap; nap=0
   [[ $reason == off ]] && break
+  if [[ -n $follow ]] && ! kill -0 $follow 2>/dev/null; then
+    reason=pid; kill $caf 2>/dev/null; break
+  fi
   (( min > 0 )) || continue
   out=$(pmset -g batt 2>/dev/null)
   [[ $out == *"'Battery Power'"* && $out =~ '([0-9]+)%' ]] || continue
   pct=$match[1]
   if (( pct < min )); then
-    reason=battery
-    kill $caf 2>/dev/null
-    break
+    reason=battery; kill $caf 2>/dev/null; break
   fi
 done
 wait $caf 2>/dev/null
 
 [[ -r $state && ${(M)${(f)"$(<$state)"}:#pid=$$} == "pid=$$" ]] && rm -f -- "$state"
 
-local msg
 case $reason in
   end)     msg="Terminé, le Mac peut de nouveau se mettre en veille" ;;
   pid)     msg="Le processus suivi est terminé, le Mac peut de nouveau se mettre en veille" ;;

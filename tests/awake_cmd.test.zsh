@@ -14,7 +14,7 @@ test_no_guard_option()    { awake --no-battery-guard >/dev/null; .ark.awake.read
 test_forever()            { awake forever >/dev/null; .ark.awake.read; assert_eq "$_ark_awake[end]" 0; sleep 0.5; assert_logged 'caffeinate -ims' }
 test_until()              { assert_match "$(awake until 23:59)" "jusqu'à 23:59"; .ark.awake.read; assert_ok test $_ark_awake[end] -gt 0 }
 test_pid()                { sleep 30 & local p=$!; assert_match "$(awake pid $p)" "tant que le processus $p tourne"; sleep 0.5
-  assert_logged "caffeinate -ims -w $p"; kill $p }
+  assert_file $STATE; kill $p; .ark.awake.read; wait_pid_gone 5 $_ark_awake[pid]; assert_no_file $STATE; assert_logged 'processus suivi' }
 test_restart_replaces()   { awake 1h >/dev/null; sleep 0.5; .ark.awake.read; local old=$_ark_awake[pid]; awake 2h >/dev/null; sleep 0.5
   assert_fail kill -0 $old; assert_eq "$(caf_count '-ims -t 3600')" 0; assert_eq "$(caf_count '-ims -t 7200')" 1; assert_file $STATE }
 test_off()                { awake >/dev/null; sleep 0.3; assert_match "$(awake off)" 'arrêté'; assert_no_file $STATE; sleep 0.5; assert_eq "$(caf_count)" 0 }
@@ -43,3 +43,9 @@ test_help()               { local h=$(ark help awake); assert_match "$h" 'ark aw
 test_config_hook()        { .ark.config.run <<< $'45m\n15\no\no' >/dev/null; assert_match "$(<$ARK_CONFIG_DIR/config.zsh)" 'ARK_AWAKE_DEFAULT=45m'
   assert_match "$(<$ARK_CONFIG_DIR/config.zsh)" 'ARK_AWAKE_MIN_BATTERY=15'; assert_match "$(<$ARK_CONFIG_DIR/config.zsh)" 'ARK_AWAKE_SCREEN=1' }
 test_config_rejects_bad() { .ark.config.run <<< $'demain\n150\n\nn' >/dev/null 2>&1; assert_eq "$ARK_AWAKE_DEFAULT" 2h; assert_eq "$ARK_AWAKE_MIN_BATTERY" 20 }
+test_reused_pid_not_killed() { sleep 30 & local p=$!; mkdir -p $ARK_STATE_DIR; print -l "pid=$p" start=1 end=0 label=x screen=0 guard=20 > $STATE
+  assert_match "$(awake status)" 'inactif'; print -l "pid=$p" start=1 end=0 label=x screen=0 guard=20 > $STATE
+  awake off >/dev/null; assert_ok kill -0 $p; kill $p }
+test_extra_args_rejected()   { assert_fail awake 2h junk; assert_match "$(awake 2h --scren 2>&1)" 'Argument inattendu : --scren'
+  assert_fail awake until 18:30 x; assert_fail awake forever x; assert_no_file $STATE }
+test_remaining_never_negative() { awake 1h >/dev/null; sed -i.bak 's/^end=.*/end=1/' $STATE; local s=$(awake status); [[ $s != *'Reste'*'-'* ]] || .assert.fail "negative: $s" }

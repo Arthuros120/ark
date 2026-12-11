@@ -79,7 +79,10 @@ awake() { ark awake "$@" }
   local f=$ARK_STATE_DIR/awake line
   [[ -r $f ]] || return 1
   while IFS= read -r line; do _ark_awake[${line%%=*}]=${line#*=}; done < "$f"
-  [[ $_ark_awake[pid] == <-> ]] && kill -0 $_ark_awake[pid] 2>/dev/null && return 0
+  # The pid must still be one of our watchers: after a reboot it may name
+  # an unrelated process, which `awake off` must never kill.
+  [[ $_ark_awake[pid] == <-> ]] && kill -0 $_ark_awake[pid] 2>/dev/null \
+    && [[ $(ps -o command= -p $_ark_awake[pid] 2>/dev/null) == *libexec/ark-awake* ]] && return 0
   rm -f -- "$f"
   return 1
 }
@@ -108,6 +111,15 @@ awake() { ark awake "$@" }
     esac
   done
 }
+
+.ark.awake.extra() {   # <max positional args> — reject the rest (typos like --scren)
+  (( ${#reply} > $1 )) || return 0
+  ui_err "Argument inattendu : ${reply[$1+1]}"
+  ui_hint "ark help awake"
+  return 1
+}
+
+.ark.awake.left() { local -i l=$(( _ark_awake[end] - EPOCHSECONDS )); print $(( l > 0 ? l : 0 )) }
 
 .ark.awake.flags() { (( _ark_awake_screen )) && print -- -dims || print -- -ims }
 
@@ -150,6 +162,7 @@ ark_awake() {
     return
   fi
   .ark.awake.opts "$@"
+  .ark.awake.extra 1 || return 1
   local d=${reply[1]:-$ARK_AWAKE_DEFAULT} secs
   if ! secs=$(.ark.awake.duration "$d"); then
     ui_err "Durée non comprise : $d (ex. 2h, 45m, 1h30)"
@@ -184,6 +197,7 @@ ark_awake() {
 
 ark_awake_until() {
   .ark.awake.opts "$@"
+  .ark.awake.extra 1 || return 1
   local secs
   if ! secs=$(.ark.awake.until "${reply[1]:-}"); then
     ui_err "Heure attendue, ex. awake until 18:30"
@@ -194,6 +208,7 @@ ark_awake_until() {
 
 ark_awake_pid() {
   .ark.awake.opts "$@"
+  .ark.awake.extra 1 || return 1
   local p=${reply[1]:-}
   if [[ $p != <-> ]] || ! kill -0 $p 2>/dev/null; then
     ui_err "Processus introuvable : ${p:-(aucun)}"
@@ -205,6 +220,7 @@ ark_awake_pid() {
 
 ark_awake_forever() {
   .ark.awake.opts "$@"
+  .ark.awake.extra 0 || return 1
   .ark.awake.start 0 "jusqu'à awake off"
 }
 
@@ -217,7 +233,7 @@ ark_awake_status() {
   ui_title "☕ awake"
   ui_ok "Actif $_ark_awake[label]"
   ui_kv "Depuis" "$(.ark.awake.fmt $(( EPOCHSECONDS - _ark_awake[start] )))"
-  (( _ark_awake[end] )) && ui_kv "Reste" "$(.ark.awake.fmt $(( _ark_awake[end] - EPOCHSECONDS )))"
+  (( _ark_awake[end] )) && ui_kv "Reste" "$(.ark.awake.fmt $(.ark.awake.left))"
   ui_kv "Écran" "$( (( _ark_awake[screen] )) && print 'reste allumé' || print "peut s'éteindre")"
   ui_kv "Batterie" "$( (( _ark_awake[guard] )) && print "arrêt sous $_ark_awake[guard] %" || print 'sans garde-fou')"
   ui_hint "awake off"
@@ -235,7 +251,7 @@ ark_awake_off() {
 
 ark_hook_status_awake() {
   if ! .ark.awake.read; then ark_status_line off "inactif"
-  elif (( _ark_awake[end] )); then ark_status_line ok "actif, encore $(.ark.awake.fmt $(( _ark_awake[end] - EPOCHSECONDS )))"
+  elif (( _ark_awake[end] )); then ark_status_line ok "actif, encore $(.ark.awake.fmt $(.ark.awake.left))"
   else ark_status_line ok "actif $_ark_awake[label]"; fi
 }
 
