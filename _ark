@@ -1,0 +1,10 @@
+#compdef ark awake
+# Completion for ark and its `awake` shortcut. Found through fpath (ark adds
+# its folder), so it survives a later `compinit` in ~/.zshrc.
+
+(( $+functions[.ark.complete] )) || return 1
+if [[ $service == awake ]]; then
+  words=(ark "${words[@]}")
+  (( CURRENT++ ))
+fi
+.ark.complete

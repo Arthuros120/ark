@@ -32,3 +32,5 @@ test_disabled_module()   { mkdir -p $ARK_STATE_DIR; print awake > $ARK_STATE_DIR
   ARK_ALL_MODULES=(awake ark); assert_match "$(ark awake 2>&1)" 'Le module awake est désactivé' }
 test_config_file_sourced(){ mkdir -p $ARK_CONFIG_DIR; print 'ARK_TEST_VALUE=yes' > $ARK_CONFIG_DIR/config.zsh
   assert_eq "$(zsh -fc 'source ./ark.plugin.zsh; print $ARK_TEST_VALUE')" yes }
+test_prefix_shows_subs() { ark_group g "G" "•"; ark_command g "multi one" "" "Un"; ark_command g "multi two" "" "Deux"
+  local h=$(ark multi); assert_match "$h" 'ark multi one'; assert_match "$h" 'ark multi two' }

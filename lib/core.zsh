@@ -66,6 +66,7 @@ ark() {
   if (( $# >= 2 )) && (( ${+_ARK_PATH_GROUP[$1 $2]} )); then p="$1 $2"; shift 2
   elif (( ${+_ARK_PATH_GROUP[$1]} )); then p=$1; shift
   elif (( ${_ARK_GROUPS[(Ie)$1]} )); then .ark.help "$1"; return
+  elif (( ${_ARK_PATHS[(I)$1 *]} )); then .ark.help "$1"; return   # « ark module »
   elif (( ${ARK_ALL_MODULES[(Ie)$1]} )) && ! ark_module_enabled "$1"; then
     ui_warn "Le module $1 est désactivé"
     ui_hint "ark module enable $1"
@@ -92,18 +93,28 @@ ark() {
   .ark.header
   [[ -z $filter ]] && printf '\n  %sUsage%s  ark <commande> [arguments]   %sark seul ouvre le menu%s\n' \
     "$C_BOLD" "$C_RESET" "$C_DIM" "$C_RESET"
+  # filter = a group id, or the first word of some commands (« module »)
+  local prefix= hit
+  [[ -n $filter ]] && (( ! ${_ARK_GROUPS[(Ie)$filter]} )) && prefix=$filter
   for g in $_ARK_GROUPS; do
-    [[ -n $filter && $filter != $g ]] && continue
+    if [[ -n $prefix ]]; then
+      hit=0
+      for p in $_ARK_PATHS; do [[ $p == "$prefix "* && $_ARK_PATH_GROUP[$p] == $g ]] && hit=1; done
+      (( hit )) || continue
+    elif [[ -n $filter && $filter != $g ]]; then
+      continue
+    fi
     (( shown++ ))
     printf '\n  %s%s  %s%s\n' "$C_BOLD" "$_ARK_GROUP_ICON[$g]" "$_ARK_GROUP_TITLE[$g]" "$C_RESET"
     for p in $_ARK_PATHS; do
       [[ $_ARK_PATH_GROUP[$p] == $g ]] || continue
+      [[ -n $prefix && $p != "$prefix "* ]] && continue
       line="ark $p${_ARK_PATH_ARGS[$p]:+ $_ARK_PATH_ARGS[$p]}"
       printf '    %s%-36s%s %s\n' "$C_CYAN" "$line" "$C_RESET" "$_ARK_PATH_DESC[$p]"
     done
     for n in $_ARK_NOTES; do
       parts=("${(@ps:\t:)n}")
-      [[ $parts[1] == $g ]] || continue
+      [[ $parts[1] == $g && -z $prefix ]] || continue
       printf '    %s%-36s%s %s%s%s\n' "$C_MAGENTA" "$parts[2]" "$C_RESET" "$C_DIM" "$parts[3]" "$C_RESET"
     done
   done
