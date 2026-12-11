@@ -27,7 +27,7 @@ ui_err()   { .ark.ui.colors 2; .ark.ui.line "$C_RED"    ✖ "$@" >&2 }
 ui_info()  { .ark.ui.colors;   .ark.ui.line "$C_BLUE"   ℹ "$@" }
 ui_off()   { .ark.ui.colors;   printf '  %s○ %s%s\n' "$C_DIM" "$*" "$C_RESET" }
 ui_hint()  { .ark.ui.colors;   printf '    %s→ %s%s\n' "$C_DIM" "$*" "$C_RESET" }
-ui_kv()    { .ark.ui.colors;   printf '  %s%-14s%s %s\n' "$C_DIM" "$1" "$C_RESET" "$2" }
+ui_kv()    { .ark.ui.colors;   printf '  %s%s%s %s\n' "$C_DIM" "${(r:14:)1}" "$C_RESET" "$2" }
 
 # ui_ask VAR "question"  — shows the current value; Enter keeps it
 ui_ask() {

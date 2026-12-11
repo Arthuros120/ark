@@ -13,3 +13,4 @@ test_confirm()               { assert_ok ui_confirm "Ok ?" <<< "o"; assert_ok ui
 test_menu_pick()             { ui_menu "Titre" "Retour" un deux <<< "2" >/dev/null; assert_eq "$REPLY" 2 }
 test_menu_back_on_eof()      { ui_menu "Titre" "Retour" un deux < /dev/null >/dev/null; assert_eq "$REPLY" 0 }
 test_notify_escapes_quotes() { ui_notify 'ark' 'il a dit "ok"'; assert_logged 'osascript'; assert_logged '\"ok\"' }
+test_kv_aligns_accents()     { local a=$(ui_kv Écran x) b=$(ui_kv Depuis x); assert_eq "${#a}" "${#b}" }

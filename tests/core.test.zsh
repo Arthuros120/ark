@@ -29,7 +29,7 @@ test_home_from_location(){ assert_eq "$ARK_HOME" "$PWD" }
 test_fpath_has_home()    { assert_ok eval '(( ${fpath[(Ie)$ARK_HOME]} ))' }
 test_disabled_module()   { mkdir -p $ARK_STATE_DIR; print awake > $ARK_STATE_DIR/modules-disabled
   assert_fail ark_module_enabled awake; assert_ok ark_module_enabled ark
-  ARK_ALL_MODULES=(awake ark); assert_match "$(ark awake 2>&1)" 'Le module awake est désactivé' }
+  assert_match "$(zsh -fc 'source ./ark.plugin.zsh; ark awake' 2>&1)" 'Le module awake est désactivé' }
 test_config_file_sourced(){ mkdir -p $ARK_CONFIG_DIR; print 'ARK_TEST_VALUE=yes' > $ARK_CONFIG_DIR/config.zsh
   assert_eq "$(zsh -fc 'source ./ark.plugin.zsh; print $ARK_TEST_VALUE')" yes }
 test_prefix_shows_subs() { ark_group g "G" "•"; ark_command g "multi one" "" "Un"; ark_command g "multi two" "" "Deux"

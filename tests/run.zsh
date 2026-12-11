@@ -15,6 +15,10 @@ setopt null_glob
 ROOT=${0:A:h:h}
 if [[ -t 1 ]]; then G=$'\e[32m' R=$'\e[31m' D=$'\e[2m' B=$'\e[1m' N=$'\e[0m'; else G= R= D= B= N=; fi
 
+# Tests run in a UTF-8 locale, like a real terminal
+UTF8=C.UTF-8
+locale -a 2>/dev/null | grep -qix "c.utf-\{0,1\}8" || UTF8=en_US.UTF-8
+
 files=($ROOT/tests/*.test.zsh)
 [[ -n ${1:-} ]] && files=(${(M)files:#*/$1.test.zsh})
 (( ${#files} )) || { print -u2 "No test file for '${1:-}'"; exit 1 }
@@ -25,7 +29,7 @@ for file in $files; do
   for t in ${(f)"$(grep -oE '^test_[A-Za-z0-9_]+' $file)"}; do
     tmp=$(mktemp -d)
     out=$(cd $ROOT && HOME=$tmp ARK_CONFIG_DIR=$tmp/.config/ark ARK_STATE_DIR=$tmp/.local/state/ark \
-      MOCK_LOG=$tmp/mock.log PATH=$ROOT/tests/mocks/bin:$PATH NO_COLOR= \
+      MOCK_LOG=$tmp/mock.log LC_ALL=$UTF8 PATH=$ROOT/tests/mocks/bin:$PATH NO_COLOR= \
       zsh -f -c '
         source tests/lib/assert.zsh
         if [[ -r ark.plugin.zsh ]]; then source ./ark.plugin.zsh; else source lib/ui.zsh; fi

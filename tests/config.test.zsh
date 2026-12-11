@@ -1,6 +1,6 @@
 # config: declared settings, questions, ark config
 
-demo_module() { ark_cfg ARK_T 2h "Durée"; ark_hook_config_demo() { ark_ask_value ARK_T "Durée" }; ARK_ALL_MODULES+=(demo) }
+demo_module() { ark_cfg ARK_T 2h "Durée"; ark_hook_config_demo() { ark_ask_value ARK_T "Durée" }; ARK_ALL_MODULES=(demo) }
 
 test_default_applies()     { ark_cfg ARK_T 2h "c"; assert_eq "$ARK_T" 2h }
 test_existing_value_wins() { ARK_T=45m; ark_cfg ARK_T 2h "c"; assert_eq "$ARK_T" 45m }
