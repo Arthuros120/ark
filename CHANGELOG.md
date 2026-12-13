@@ -5,6 +5,13 @@ versions : [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+
+### Ajouté
+
+- Module term : `clear` et Ctrl-L vident aussi l'historique de défilement
+  (iTerm2 y rangeait l'ancien écran).
+
 ## [0.2.0] - 2026-12-13
 
 ### Ajouté
