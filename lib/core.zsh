@@ -11,6 +11,8 @@
 # Optional hooks, called when defined: ark_hook_status_<id>,
 # ark_hook_doctor_<id>, ark_hook_config_<id>.
 
+zmodload zsh/datetime   # EPOCHSECONDS, strftime (builtin, no fork)
+
 typeset -ga ARK_ALL_MODULES=(awake ark)
 typeset -ga _ARK_GROUPS=() _ARK_PATHS=() _ARK_NOTES=()
 typeset -gA _ARK_GROUP_TITLE=() _ARK_GROUP_ICON=() _ARK_PATH_GROUP=() _ARK_PATH_ARGS=() _ARK_PATH_DESC=()

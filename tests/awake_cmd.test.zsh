@@ -40,7 +40,7 @@ test_status_line_off()    { assert_match "$(ark status)" 'inactif' }
 test_doctor_ok()          { assert_ok ark doctor }
 test_doctor_bad_setting() { ARK_AWAKE_MIN_BATTERY=abc; assert_fail ark doctor }
 test_help()               { local h=$(ark help awake); assert_match "$h" 'ark awake until <HH:MM>'; assert_match "$h" 'awake -- <commande>' }
-test_config_hook()        { .ark.config.run <<< $'45m\n15\no\no' >/dev/null; assert_match "$(<$ARK_CONFIG_DIR/config.zsh)" 'ARK_AWAKE_DEFAULT=45m'
+test_config_hook()        { .ark.config.run <<< $'45m\n15\no\n\no' >/dev/null; assert_match "$(<$ARK_CONFIG_DIR/config.zsh)" 'ARK_AWAKE_DEFAULT=45m'
   assert_match "$(<$ARK_CONFIG_DIR/config.zsh)" 'ARK_AWAKE_MIN_BATTERY=15'; assert_match "$(<$ARK_CONFIG_DIR/config.zsh)" 'ARK_AWAKE_SCREEN=1' }
 test_config_rejects_bad() { .ark.config.run <<< $'demain\n150\n\nn' >/dev/null 2>&1; assert_eq "$ARK_AWAKE_DEFAULT" 2h; assert_eq "$ARK_AWAKE_MIN_BATTERY" 20 }
 test_reused_pid_not_killed() { sleep 30 & local p=$!; mkdir -p $ARK_STATE_DIR; print -l "pid=$p" start=1 end=0 label=x screen=0 guard=20 > $STATE

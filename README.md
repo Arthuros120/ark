@@ -38,6 +38,21 @@ git clone https://github.com/Arthuros120/ark.git ~/ark
 
 Ouvre un nouveau terminal, puis `ark doctor`.
 
+## Au lancement du terminal
+
+Le premier terminal de la journée affiche l'état complet ; les suivants, une
+ligne de synthèse. Rien n'est calculé pendant le chargement : l'affichage
+arrive au premier prompt.
+
+```text
+  ▲ ark v0.2.0                            ▲ ark · ☕ 1 h 20
+  ✔ awake      actif, encore 1 h 20
+  ark help · ark doctor
+```
+
+`ark config` (ou `ARK_BANNER=full|short|off`) : complet puis synthèse,
+toujours la synthèse, ou rien.
+
 ## Aide-mémoire
 
 | Je veux… | Commande |
@@ -90,6 +105,7 @@ ark_hello_fr() { ui_ok "Bonjour $ARK_HELLO_NAME" }
 ark_hook_status_hello() { ark_status_line ok "prêt" }
 ark_hook_doctor_hello() { ark_check ok "Rien à vérifier" }
 ark_hook_config_hello() { ark_ask_value ARK_HELLO_NAME "Ton prénom" }
+ark_hook_brief_hello()  { REPLY="👋" }   # fragment de la synthèse (sans fork)
 ```
 
 Affichage : `ui_ok`, `ui_warn`, `ui_err`, `ui_info`, `ui_off`, `ui_hint`,

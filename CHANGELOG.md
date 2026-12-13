@@ -5,6 +5,15 @@ versions : [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
+### Ajouté
+
+- Affichage au lancement du terminal : état complet au premier terminal de la
+  journée, puis une ligne de synthèse (`▲ ark · ☕ 1 h 20`). Réglage
+  `ARK_BANNER=full|short|off` dans `ark config`.
+- Hook `ark_hook_brief_<id>` pour la synthèse d'un module.
+
 ## [0.1.0] - 2026-12-11
 
 ### Ajouté
