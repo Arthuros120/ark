@@ -72,6 +72,7 @@ toujours la synthèse, ou rien.
 | Changer mes réglages | `ark config` |
 | Désactiver un module | `ark module disable awake` |
 | Mettre ark à jour | `ark update` |
+| Effacer l'écran **et** l'historique | `clear` ou Ctrl-L (module term) |
 | Un terminal sans ark | `ARK_DISABLE=1 zsh` |
 
 Le détail d'awake : [docs/awake.md](docs/awake.md).
