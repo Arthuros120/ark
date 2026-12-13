@@ -1,4 +1,7 @@
-# modules/ark.zsh — ark's own commands: status, doctor, config, modules, update.
+# modules/ark.zsh — ark's own commands: status, doctor, config, modules, update,
+# and the banner shown when a terminal opens.
+
+ark_cfg ARK_BANNER full "Au lancement du terminal : full (complet le 1er du jour, synthèse ensuite), short (synthèse), off"
 
 ark_group ark "ark" "▲"
 ark_command ark "status"         ""      "État de chaque module"
@@ -73,8 +76,6 @@ ark_doctor() {
 }
 autoload -Uz is-at-least
 
-# ── config ───────────────────────────────────────────────────────────────────
-
 ark_config() { .ark.config.run }
 
 # ── modules ──────────────────────────────────────────────────────────────────
@@ -135,3 +136,56 @@ ark_update() {
   else ui_ok "ark mis à jour : $before → $after"; fi
   ui_hint "exec zsh pour recharger"
 }
+
+# ── config ───────────────────────────────────────────────────────────────────
+
+ark_hook_config_ark() {
+  ui_title "▲ ark"
+  ark_ask_choice ARK_BANNER "Affichage au lancement du terminal" full short off
+}
+
+# ── Banner ───────────────────────────────────────────────────────────────────
+# Shown at the first prompt (never while loading). Full status on the first
+# terminal of the day, then one line built from ark_hook_brief_<id>: each hook
+# sets REPLY to a short fragment, or leaves it empty when there is nothing to
+# say. Hooks must not fork: this runs in every new terminal.
+
+.ark.banner.first_today() {   # 0 the first time it is called on a given day
+  local today seen= f=$ARK_STATE_DIR/banner-day
+  strftime -s today '%Y-%m-%d' $EPOCHSECONDS
+  [[ -r $f ]] && IFS= read -r seen < "$f"
+  [[ $seen == $today ]] && return 1
+  mkdir -p "$ARK_STATE_DIR" && print -r -- "$today" > "$f"
+  return 0
+}
+
+.ark.banner.full() {
+  ark_status
+  .ark.ui.colors
+  printf '  %sark help · ark doctor%s\n\n' "$C_DIM" "$C_RESET"
+}
+
+.ark.banner.short() {
+  local m
+  local -a items
+  .ark.ui.colors
+  items=("${C_BOLD}${C_CYAN}▲ ark${C_RESET}")
+  for m in $ARK_ALL_MODULES; do
+    ark_module_enabled $m && (( $+functions[ark_hook_brief_$m] )) || continue
+    REPLY=
+    "ark_hook_brief_$m"
+    [[ -n $REPLY ]] && items+=("$REPLY")
+  done
+  print -r -- "  ${(j: · :)items}"
+}
+
+.ark.banner.show() {
+  precmd_functions=(${precmd_functions:#.ark.banner.show})
+  case $ARK_BANNER in
+    off)  return 0 ;;
+    full) if .ark.banner.first_today; then .ark.banner.full; return; fi ;;
+  esac
+  .ark.banner.short
+}
+
+[[ -o interactive && $ARK_BANNER != off ]] && precmd_functions+=(.ark.banner.show)

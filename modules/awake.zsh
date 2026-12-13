@@ -255,6 +255,20 @@ ark_hook_status_awake() {
   else ark_status_line ok "actif $_ark_awake[label]"; fi
 }
 
+ark_hook_brief_awake() {   # no fork except ps (only when a session exists)
+  REPLY=
+  .ark.awake.read || return 0
+  if (( _ark_awake[end] )); then
+    local -i left=$(( _ark_awake[end] - EPOCHSECONDS ))
+    (( left < 0 )) && left=0
+    if (( left >= 3600 )); then printf -v REPLY '☕ %d h %02d' $(( left / 3600 )) $(( left % 3600 / 60 ))
+    elif (( left >= 60 )); then REPLY="☕ $(( left / 60 )) min"
+    else REPLY="☕ $left s"; fi
+  else
+    REPLY="☕ ∞"
+  fi
+}
+
 ark_hook_doctor_awake() {
   if ark_has caffeinate && ark_has pmset; then ark_check ok "caffeinate et pmset disponibles"
   else ark_check err "caffeinate ou pmset introuvable" "awake ne fonctionne que sur macOS"; fi
